@@ -17,7 +17,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c
         with:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -30,7 +30,7 @@ jobs:
             echo "::error::tag $GITHUB_REF_NAME points at $GITHUB_SHA, which is not on main"
             exit 1
           fi
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
           go-version-file: go.mod
           cache: false
@@ -49,7 +49,7 @@ jobs:
     env:
       IMAGE: ghcr.io/0x4272616e646f6e/decision-waf
     steps:
-      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c
         with:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -93,21 +93,21 @@ jobs:
             echo "$arch=$d" >> "$GITHUB_OUTPUT"
           done
       - name: Scan linux/amd64 (Grype)
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6
         with:
           image: ${{ env.IMAGE }}@${{ steps.platforms.outputs.amd64 }}
           severity-cutoff: high
           only-fixed: true
           fail-build: true
       - name: Scan linux/arm64 (Grype)
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6
         with:
           image: ${{ env.IMAGE }}@${{ steps.platforms.outputs.arm64 }}
           severity-cutoff: high
           only-fixed: true
           fail-build: true
       - name: SBOM linux/amd64 (Syft, SPDX)
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56
         with:
           image: ${{ env.IMAGE }}@${{ steps.platforms.outputs.amd64 }}
           format: spdx-json
@@ -115,14 +115,14 @@ jobs:
           artifact-name: sbom-amd64.spdx.json
           upload-release-assets: false
       - name: SBOM linux/arm64 (Syft, SPDX)
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56
         with:
           image: ${{ env.IMAGE }}@${{ steps.platforms.outputs.arm64 }}
           format: spdx-json
           output-file: sbom-arm64.spdx.json
           artifact-name: sbom-arm64.spdx.json
           upload-release-assets: false
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
       - name: Sign the image and attach each platform's SBOM (keyless)
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
